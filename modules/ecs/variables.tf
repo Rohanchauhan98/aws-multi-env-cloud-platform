@@ -64,3 +64,6 @@ variable "worker_desired_count" {
   type    = number
   default = 1
 }
+variable "private_subnet_ids" {
+  type = list(string)
+}

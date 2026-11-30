@@ -104,9 +104,9 @@ resource "aws_ecs_service" "api" {
   health_check_grace_period_seconds = 30
 
   network_configuration {
-    subnets          = var.public_subnet_ids
+    subnets          = var.private_subnet_ids
     security_groups  = [aws_security_group.api.id]
-    assign_public_ip = true
+    assign_public_ip = false
   }
 
   load_balancer {
@@ -127,9 +127,9 @@ resource "aws_ecs_service" "worker" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = var.public_subnet_ids
+    subnets          = var.private_subnet_ids
     security_groups  = [aws_security_group.worker.id]
-    assign_public_ip = true
+    assign_public_ip = false
   }
 
   tags = var.tags

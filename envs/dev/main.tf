@@ -42,8 +42,9 @@ module "ecs" {
 
   name_prefix = "dev"
 
-  vpc_id            = module.network.vpc_id
-  public_subnet_ids = module.network.public_subnet_ids
+  vpc_id             = module.network.vpc_id
+  public_subnet_ids  = module.network.public_subnet_ids
+  private_subnet_ids = module.network.private_subnet_ids
 
   table_arn   = module.pipeline.table_arn
   table_name  = module.pipeline.table_name

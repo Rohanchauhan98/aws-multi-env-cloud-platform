@@ -67,3 +67,7 @@ variable "worker_desired_count" {
 variable "private_subnet_ids" {
   type = list(string)
 }
+
+variable "ecr_repository_arns" {
+  type = list(string)
+}

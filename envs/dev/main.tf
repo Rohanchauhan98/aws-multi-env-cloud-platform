@@ -54,6 +54,7 @@ module "ecs" {
   queue_url   = module.pipeline.queue_url
 
   ecr_repository_arns = values(module.ecr.repository_arns)
+  kms_key_arn         = module.pipeline.kms_key_arn
 
   api_image    = "${module.ecr.repository_urls["api"]}:f32d5f4"
   worker_image = "${module.ecr.repository_urls["worker"]}:f32d5f4"

@@ -72,6 +72,12 @@ resource "aws_iam_role_policy" "api_task" {
         Effect   = "Allow"
         Action   = ["s3:PutObject"]
         Resource = "${var.bucket_arn}/uploads/*"
+      },
+      {
+        Sid      = "Kms"
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt", "kms:DescribeKey"]
+        Resource = var.kms_key_arn
       }
     ]
   })
@@ -113,6 +119,12 @@ resource "aws_iam_role_policy" "worker_task" {
         Effect   = "Allow"
         Action   = ["dynamodb:GetItem", "dynamodb:UpdateItem"]
         Resource = var.table_arn
+      },
+      {
+        Sid      = "Kms"
+        Effect   = "Allow"
+        Action   = ["kms:GenerateDataKey", "kms:Decrypt", "kms:DescribeKey"]
+        Resource = var.kms_key_arn
       }
     ]
   })

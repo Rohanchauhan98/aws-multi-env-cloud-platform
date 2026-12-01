@@ -25,8 +25,10 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "uploads" {
 
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.pipeline.arn
     }
+    bucket_key_enabled = true
   }
 }
 
@@ -65,7 +67,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "uploads" {
 resource "aws_sqs_queue" "dlq" {
   name                      = "${var.env_name}-pipeline-dlq"
   message_retention_seconds = 1209600
-  sqs_managed_sse_enabled   = true
+  kms_master_key_id         = aws_kms_key.pipeline.arn
   tags                      = local.tags
 }
 
@@ -73,7 +75,7 @@ resource "aws_sqs_queue" "jobs" {
   name                       = "${var.env_name}-pipeline-jobs"
   visibility_timeout_seconds = 60
   receive_wait_time_seconds  = 20
-  sqs_managed_sse_enabled    = true
+  kms_master_key_id          = aws_kms_key.pipeline.arn
 
   redrive_policy = jsonencode({
     deadLetterTargetArn = aws_sqs_queue.dlq.arn
@@ -135,6 +137,11 @@ resource "aws_dynamodb_table" "jobs" {
   attribute {
     name = "job_id"
     type = "S"
+  }
+
+  server_side_encryption {
+    enabled     = true
+    kms_key_arn = aws_kms_key.pipeline.arn
   }
 
   point_in_time_recovery {

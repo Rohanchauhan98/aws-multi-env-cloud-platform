@@ -14,3 +14,15 @@ variable "ecr_repository_names" {
   type        = list(string)
   default     = ["dev-api", "dev-worker"]
 }
+
+variable "github_owner_id" {
+  description = "Numeric GitHub owner ID, used in the OIDC subject claim"
+  type        = string
+  default     = "143938536"
+}
+
+variable "github_repo_id" {
+  description = "Numeric GitHub repository ID, used in the OIDC subject claim"
+  type        = string
+  default     = "1468747419"
+}

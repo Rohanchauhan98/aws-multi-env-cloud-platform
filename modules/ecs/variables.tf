@@ -76,3 +76,7 @@ variable "kms_key_arn" {
   description = "ARN of the customer-managed KMS key used by the pipeline"
   type        = string
 }
+
+variable "permissions_boundary_arn" {
+  type = string
+}

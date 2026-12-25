@@ -10,9 +10,10 @@ data "aws_iam_policy_document" "ecs_tasks_assume" {
 
 # Execution role: used by ECS itself to pull images and write logs.
 resource "aws_iam_role" "execution" {
-  name               = "${var.name_prefix}-ecs-execution"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
-  tags               = var.tags
+  name                 = "${var.name_prefix}-ecs-execution"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_assume.json
+  permissions_boundary = var.permissions_boundary_arn
+  tags                 = var.tags
 }
 
 data "aws_iam_policy_document" "execution" {
@@ -50,9 +51,10 @@ resource "aws_iam_role_policy" "execution" {
 
 # API task role: create and read jobs, sign presigned POSTs for uploads/.
 resource "aws_iam_role" "api_task" {
-  name               = "${var.name_prefix}-api-task"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
-  tags               = var.tags
+  name                 = "${var.name_prefix}-api-task"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_assume.json
+  permissions_boundary = var.permissions_boundary_arn
+  tags                 = var.tags
 }
 
 resource "aws_iam_role_policy" "api_task" {
@@ -85,9 +87,10 @@ resource "aws_iam_role_policy" "api_task" {
 
 # Worker task role: consume the queue, read uploads, write thumbnails, update jobs.
 resource "aws_iam_role" "worker_task" {
-  name               = "${var.name_prefix}-worker-task"
-  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_assume.json
-  tags               = var.tags
+  name                 = "${var.name_prefix}-worker-task"
+  assume_role_policy   = data.aws_iam_policy_document.ecs_tasks_assume.json
+  permissions_boundary = var.permissions_boundary_arn
+  tags                 = var.tags
 }
 
 resource "aws_iam_role_policy" "worker_task" {

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Pipeline</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 36rem; margin: 3rem auto; padding: 0 1rem; }
+  pre { background: #f3f3f3; padding: 1rem; overflow-x: auto; }
+</style>
+</head>
+<body>
+<h1>File Pipeline</h1>
+<p>PNG, JPEG, TXT or PDF, up to 5 MB.</p>
+<input type="file" id="file" accept=".png,.jpg,.jpeg,.txt,.pdf">
+<button id="go">Upload</button>
+<p id="status"></p>
+<pre id="result"></pre>
+<script>
+const $ = id => document.getElementById(id);
+
+async function run() {
+  const file = $("file").files[0];
+  $("result").textContent = "";
+  if (!file) throw new Error("Choose a file first");
+  if (file.size < 1 || file.size > 5 * 1024 * 1024) throw new Error("File must be 1 byte to 5 MB");
+
+  $("status").textContent = "Creating job...";
+  const res = await fetch("/jobs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ filename: file.name, content_type: file.type })
+  });
+  if (!res.ok) throw new Error("Create job failed: " + res.status);
+  const { job_id, upload } = await res.json();
+
+  $("status").textContent = "Uploading...";
+  const form = new FormData();
+  Object.entries(upload.fields).forEach(([k, v]) => form.append(k, v));
+  form.append("file", file);
+  const put = await fetch(upload.url, { method: "POST", body: form });
+  if (!put.ok) throw new Error("Upload failed: " + put.status);
+
+  for (let i = 0; i < 60; i++) {
+    const r = await fetch("/jobs/" + job_id);
+    if (!r.ok) throw new Error("Status check failed: " + r.status);
+    const job = await r.json();
+    $("status").textContent = "Status: " + job.status;
+    $("result").textContent = JSON.stringify(job, null, 2);
+    if (job.status === "DONE" || job.status === "FAILED") return;
+    await new Promise(done => setTimeout(done, 2000));
+  }
+  throw new Error("Timed out waiting for the worker");
+}
+
+$("go").addEventListener("click", async () => {
+  $("go").disabled = true;
+  try { await run(); }
+  catch (e) { $("status").textContent = e.message; }
+  finally { $("go").disabled = false; }
+});
+</script>
+</body>
+</html>

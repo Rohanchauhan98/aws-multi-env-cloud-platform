@@ -1,5 +1,51 @@
 # AWS Multi-Environment Cloud Platform
 
-Containerized app on AWS: ECS Fargate, CloudFront, DynamoDB, Terraform modules, GitHub Actions with OIDC.
+An event-driven file processing platform on AWS. A user requests an upload, sends the file straight to S3, and a background worker computes its SHA-256 and size, creates a thumbnail and records the job status.
 
-Status: work in progress. Built step by step, with every environment created and destroyed through Terraform.
+Built with Terraform, ECS Fargate, S3, SQS, DynamoDB, KMS and GitHub Actions (OIDC).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Client] -->|POST /jobs, GET /jobs/id| ALB[Public ALB]
+  ALB --> API[API on Fargate, private subnet]
+  API --> DB[(DynamoDB)]
+  U -->|presigned POST| S3[(S3 uploads)]
+  S3 -->|event| Q[SQS]
+  Q --> W[Worker on Fargate, private subnet]
+  Q -->|after 3 receives| DLQ[Dead-letter queue]
+  W --> S3
+  W --> DB
+  DLQ --> AL[CloudWatch alarm]
+  AL --> SNS[SNS email]
+```
+
+## Design decisions
+
+- **No NAT gateway.** Private tasks reach AWS through VPC endpoints. Interface endpoints are off by default and enabled for test sessions.
+- **Encryption.** S3, SQS and DynamoDB use a customer-managed KMS key.
+- **No stored AWS keys in CI.** GitHub Actions uses OIDC with separate roles for image push, plan and deploy.
+- **Limited deploy role.** The ECS roles it creates must carry a permissions boundary.
+- **Manual, approved deploys.** Apply runs only when started and approved, to avoid surprise cost.
+
+## CI/CD
+
+| Trigger | What runs |
+|---|---|
+| Push to main, pull request | Unit tests, terraform fmt and validate |
+| Change under app/ on main | Build images and push to ECR |
+| Pull request | terraform plan with a read-only role |
+| Manual, with approval | terraform apply to dev |
+
+## Status
+
+- Working: end-to-end upload test on ECS (run from a local apply), CI apply to dev, dead-letter queue alarm (email tested with a manually set alarm state).
+- Built, not yet deployed: S3 + CloudFront upload page, waiting for AWS account verification.
+- Planned: prod environment, recovery drill with measured recovery time, cost estimate.
+
+## Known limitations
+
+- The ALB serves plain HTTP. Use test files only.
+- Task security groups allow all outbound traffic.
+- The read-only plan role can read Terraform state.

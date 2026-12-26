@@ -38,11 +38,22 @@ flowchart LR
 | Pull request | terraform plan with a read-only role |
 | Manual, with approval | terraform apply to dev |
 
+## Recovery drill
+
+Run once each on the dev stack, with one API task and one worker task.
+
+| Failure | Result |
+|---|---|
+| API task stopped | ECS replaced it automatically. `/health` returned 503 for about 30 seconds. |
+| Worker scaled to zero, then a file uploaded | The job stayed PENDING and reached DONE 34 seconds after the worker was restored by hand. |
+
+A single API task means a task failure causes an outage. Running two or more tasks is the next improvement to test.
+
 ## Status
 
-- Working: end-to-end upload test on ECS (run from a local apply), CI apply to dev, dead-letter queue alarm (email tested with a manually set alarm state).
+- Working: end-to-end upload test on a CI-deployed ECS stack, CI apply to dev, dead-letter queue alarm (email tested with a manually set alarm state).
 - Built, not yet deployed: S3 + CloudFront upload page, waiting for AWS account verification.
-- Planned: prod environment, recovery drill with measured recovery time, cost estimate.
+- Planned: prod environment, cost estimate.
 
 ## Known limitations
 

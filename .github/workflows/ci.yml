@@ -55,3 +55,8 @@ jobs:
       - name: Validate
         working-directory: envs/dev
         run: terraform validate
+      - name: Validate prod
+        working-directory: envs/prod
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate

@@ -53,7 +53,7 @@ A single API task means a task failure causes an outage. Running two or more tas
 
 - Working: end-to-end upload test on a CI-deployed ECS stack, CI apply to dev, dead-letter queue alarm (email tested with a manually set alarm state).
 - Built, not yet deployed: S3 + CloudFront upload page, waiting for AWS account verification.
-- Planned: prod environment, cost estimate.
+- Defined and planned, not deployed: prod environment (separate state, point-in-time recovery). It has no permissions boundary or CI deploy yet.
 
 ## Known limitations
 

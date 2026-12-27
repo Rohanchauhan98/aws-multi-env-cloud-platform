@@ -8,7 +8,9 @@ Built with Terraform, ECS Fargate, S3, SQS, DynamoDB, KMS and GitHub Actions (OI
 
 ```mermaid
 flowchart LR
-  U[Client] -->|POST /jobs, GET /jobs/id| ALB[Public ALB]
+  U[Client] -->|HTTPS| CF[CloudFront]
+  CF -->|upload page| WEB[(S3 web bucket)]
+  CF -->|/jobs, /health| ALB[Public ALB]
   ALB --> API[API on Fargate, private subnet]
   API --> DB[(DynamoDB)]
   U -->|presigned POST| S3[(S3 uploads)]
@@ -52,7 +54,7 @@ A single API task means a task failure causes an outage. Running two or more tas
 ## Status
 
 - Working: end-to-end upload test on a CI-deployed ECS stack, CI apply to dev, dead-letter queue alarm (email tested with a manually set alarm state).
-- Built, not yet deployed: S3 + CloudFront upload page, waiting for AWS account verification.
+- Deployed and tested: S3 + CloudFront upload page (browser upload reached DONE).
 - Defined and planned, not deployed: prod environment (separate state, point-in-time recovery). It has no permissions boundary or CI deploy yet.
 
 ## Known limitations

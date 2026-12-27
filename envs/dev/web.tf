@@ -1,7 +1,7 @@
 variable "enable_web" {
   description = "Create the S3 + CloudFront frontend. Needs a CloudFront-verified AWS account."
   type        = bool
-  default     = false
+  default     = true
 }
 
 module "web" {

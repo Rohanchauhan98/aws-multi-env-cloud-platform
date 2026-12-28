@@ -55,6 +55,7 @@ module "ecs" {
 
   ecr_repository_arns      = values(module.ecr.repository_arns)
   kms_key_arn              = module.pipeline.kms_key_arn
+  api_desired_count        = 2
   permissions_boundary_arn = "arn:aws:iam::${data.aws_caller_identity.ci.account_id}:policy/dev-role-boundary"
 
   api_image    = "${module.ecr.repository_urls["api"]}:f32d5f4"

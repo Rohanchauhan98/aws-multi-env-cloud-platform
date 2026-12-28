@@ -53,10 +53,12 @@ module "ecs" {
 
   ecr_repository_arns      = [for r in data.aws_ecr_repository.app : r.arn]
   kms_key_arn              = module.pipeline.kms_key_arn
-  permissions_boundary_arn = null
+  permissions_boundary_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/prod-role-boundary"
 
   api_image    = "${data.aws_ecr_repository.app["api"].repository_url}:${local.image_tag}"
   worker_image = "${data.aws_ecr_repository.app["worker"].repository_url}:${local.image_tag}"
 
   tags = local.tags
 }
+
+data "aws_caller_identity" "current" {}

@@ -28,7 +28,7 @@ flowchart LR
 - **No NAT gateway.** Private tasks reach AWS through VPC endpoints. Interface endpoints are off by default and enabled for test sessions.
 - **Encryption.** S3, SQS and DynamoDB use a customer-managed KMS key.
 - **No stored AWS keys in CI.** GitHub Actions uses OIDC with separate roles for image push, plan and deploy.
-- **Limited deploy role.** The ECS roles it creates must carry a permissions boundary.
+- **Separate deploy roles for dev and prod.** Each has its own state key, and the ECS roles it creates must carry that environment's permissions boundary.
 - **Manual, approved deploys.** Apply runs only when started and approved, to avoid surprise cost.
 
 ## CI/CD
@@ -37,8 +37,8 @@ flowchart LR
 |---|---|
 | Push to main, pull request | Unit tests, terraform fmt and validate |
 | Change under app/ on main | Build images and push to ECR |
-| Pull request | terraform plan with a read-only role |
-| Manual, with approval | terraform apply to dev |
+| Pull request | terraform plan for dev and prod with a read-only role |
+| Manual, with approval | terraform apply to dev or prod (prod: main branch only) |
 
 ## Recovery drill
 
@@ -55,10 +55,12 @@ A single API task means a task failure causes an outage. Running two or more tas
 
 - Working: end-to-end upload test on a CI-deployed ECS stack, CI apply to dev, dead-letter queue alarm (email tested with a manually set alarm state).
 - Deployed and tested: S3 + CloudFront upload page (browser upload reached DONE).
-- Defined and planned, not deployed: prod environment (separate state, point-in-time recovery). It has no permissions boundary or CI deploy yet.
+- Prod: deployed once through the approved workflow (59 resources). An upload reached DONE and the alarm email arrived (alarm state set manually). All 59 resources were destroyed afterwards. It has no upload page.
 
 ## Known limitations
 
 - The ALB serves plain HTTP. Use test files only.
+- Dev and prod share one AWS account, and the deploy roles are not fully isolated: some EC2, ECS, load balancer, KMS and log permissions reach both.
+- Prod reuses the container images in the dev ECR repositories.
 - Task security groups allow all outbound traffic.
 - The read-only plan role can read Terraform state.

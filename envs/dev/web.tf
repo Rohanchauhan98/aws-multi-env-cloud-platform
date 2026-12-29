@@ -15,3 +15,15 @@ module "web" {
 output "web_url" {
   value = one(module.web[*].url)
 }
+
+resource "aws_s3_bucket_cors_configuration" "uploads_web" {
+  count  = var.enable_web ? 1 : 0
+  bucket = module.pipeline.bucket_name
+
+  cors_rule {
+    allowed_methods = ["POST"]
+    allowed_origins = [module.web[0].url]
+    allowed_headers = ["*"]
+    max_age_seconds = 3000
+  }
+}

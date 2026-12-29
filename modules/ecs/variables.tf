@@ -80,3 +80,22 @@ variable "kms_key_arn" {
 variable "permissions_boundary_arn" {
   type = string
 }
+
+variable "alb_ingress_prefix_list_id" {
+  description = "Optional managed prefix list ID allowed into the ALB on port 80 (defaults to 0.0.0.0/0)"
+  type        = string
+  default     = null
+}
+
+variable "vpc_cidr" {
+  type = string
+}
+
+variable "s3_prefix_list_id" {
+  type = string
+}
+
+variable "dynamodb_prefix_list_id" {
+  type = string
+}
+

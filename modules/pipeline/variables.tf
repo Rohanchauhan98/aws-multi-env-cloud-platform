@@ -30,3 +30,9 @@ variable "force_destroy" {
   type        = bool
   default     = false
 }
+
+variable "manage_cors" {
+  description = "Create the default uploads bucket CORS rule inside this module."
+  type        = bool
+  default     = true
+}

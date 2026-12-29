@@ -25,6 +25,7 @@ module "pipeline" {
   source        = "../../modules/pipeline"
   env_name      = "dev"
   force_destroy = true
+  manage_cors   = !var.enable_web
 
   tags = {
     Project   = "multi-env-cloud-platform"
@@ -53,9 +54,14 @@ module "ecs" {
   queue_arn   = module.pipeline.queue_arn
   queue_url   = module.pipeline.queue_url
 
-  ecr_repository_arns      = values(module.ecr.repository_arns)
-  kms_key_arn              = module.pipeline.kms_key_arn
-  api_desired_count        = 2
+  ecr_repository_arns        = values(module.ecr.repository_arns)
+  kms_key_arn                = module.pipeline.kms_key_arn
+  api_desired_count          = 2
+  alb_ingress_prefix_list_id = "pl-b8a742d1"
+  vpc_cidr                   = module.network.vpc_cidr
+  s3_prefix_list_id          = module.network.s3_prefix_list_id
+  dynamodb_prefix_list_id    = module.network.dynamodb_prefix_list_id
+
   permissions_boundary_arn = "arn:aws:iam::${data.aws_caller_identity.ci.account_id}:policy/dev-role-boundary"
 
   api_image    = "${module.ecr.repository_urls["api"]}:f32d5f4"

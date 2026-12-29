@@ -10,7 +10,8 @@ resource "aws_vpc_security_group_ingress_rule" "alb_http" {
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80
-  cidr_ipv4         = "0.0.0.0/0"
+  cidr_ipv4         = var.alb_ingress_prefix_list_id == null ? "0.0.0.0/0" : null
+  prefix_list_id    = var.alb_ingress_prefix_list_id
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_to_api" {
@@ -36,10 +37,28 @@ resource "aws_vpc_security_group_ingress_rule" "api_from_alb" {
   referenced_security_group_id = aws_security_group.alb.id
 }
 
-resource "aws_vpc_security_group_egress_rule" "api_out" {
+resource "aws_vpc_security_group_egress_rule" "api_to_endpoints" {
   security_group_id = aws_security_group.api.id
-  ip_protocol       = "-1"
-  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = var.vpc_cidr
+}
+
+resource "aws_vpc_security_group_egress_rule" "api_to_s3" {
+  security_group_id = aws_security_group.api.id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  prefix_list_id    = var.s3_prefix_list_id
+}
+
+resource "aws_vpc_security_group_egress_rule" "api_to_dynamodb" {
+  security_group_id = aws_security_group.api.id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  prefix_list_id    = var.dynamodb_prefix_list_id
 }
 
 resource "aws_security_group" "worker" {
@@ -49,10 +68,28 @@ resource "aws_security_group" "worker" {
   tags        = var.tags
 }
 
-resource "aws_vpc_security_group_egress_rule" "worker_out" {
+resource "aws_vpc_security_group_egress_rule" "worker_to_endpoints" {
   security_group_id = aws_security_group.worker.id
-  ip_protocol       = "-1"
-  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  cidr_ipv4         = var.vpc_cidr
+}
+
+resource "aws_vpc_security_group_egress_rule" "worker_to_s3" {
+  security_group_id = aws_security_group.worker.id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  prefix_list_id    = var.s3_prefix_list_id
+}
+
+resource "aws_vpc_security_group_egress_rule" "worker_to_dynamodb" {
+  security_group_id = aws_security_group.worker.id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  prefix_list_id    = var.dynamodb_prefix_list_id
 }
 
 resource "aws_lb" "this" {

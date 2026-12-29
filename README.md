@@ -42,14 +42,15 @@ flowchart LR
 
 ## Recovery drill
 
-Run once each on the dev stack, with one API task and one worker task.
+Run on the dev stack. The first two rows used one API task and one worker task; the third row used two API tasks and one worker task.
 
 | Failure | Result |
 |---|---|
-| API task stopped | ECS replaced it automatically. `/health` returned 503 for about 30 seconds. |
+| API task stopped (1 API task) | ECS replaced it automatically. `/health` returned 503 for about 30 seconds. The exact measuring command was not recorded, so methods may differ from the 2-task drill below. |
 | Worker scaled to zero, then a file uploaded | The job stayed PENDING and reached DONE 34 seconds after the worker was restored by hand. |
+| API task stopped (2 API tasks) | No failed requests in 120 `/health` checks at about one per second (2 s timeout; 120 × 200). Counts after the drill were API 2/2 and worker 1/1. |
 
-A single API task means a task failure causes an outage. Running two or more tasks is the next improvement to test.
+Running two API tasks avoided failed health checks during a single-task stop in this test, unlike the earlier single-task baseline.
 
 ## Status
 

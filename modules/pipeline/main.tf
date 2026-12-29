@@ -33,6 +33,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "uploads" {
 }
 
 resource "aws_s3_bucket_cors_configuration" "uploads" {
+  count  = var.manage_cors ? 1 : 0
   bucket = aws_s3_bucket.uploads.id
 
   cors_rule {

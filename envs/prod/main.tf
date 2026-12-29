@@ -40,9 +40,12 @@ module "ecs" {
   source      = "../../modules/ecs"
   name_prefix = "prod"
 
-  vpc_id             = module.network.vpc_id
-  public_subnet_ids  = module.network.public_subnet_ids
-  private_subnet_ids = module.network.private_subnet_ids
+  vpc_id                  = module.network.vpc_id
+  public_subnet_ids       = module.network.public_subnet_ids
+  private_subnet_ids      = module.network.private_subnet_ids
+  vpc_cidr                = module.network.vpc_cidr
+  s3_prefix_list_id       = module.network.s3_prefix_list_id
+  dynamodb_prefix_list_id = module.network.dynamodb_prefix_list_id
 
   table_arn   = module.pipeline.table_arn
   table_name  = module.pipeline.table_name

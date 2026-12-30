@@ -42,6 +42,8 @@ See [docs/design-decisions.md](docs/design-decisions.md) for full details and tr
 | Pull request | terraform plan for dev and prod with a read-only role |
 | Manual, with approval | terraform apply to dev or prod (prod: main branch only) |
 
+Unit tests (pytest) for the API and worker live in [`app/api/tests/`](app/api/tests/) and [`app/worker/tests/`](app/worker/tests/).
+
 ## Recovery drill
 
 Run on the dev stack. The first two rows used one API task and one worker task; the third row used two API tasks and one worker task.

@@ -1,6 +1,6 @@
 # Design Decisions
 
-This document records the main architecture, security, availability, and cost decisions for the AWS Multi-Environment Cloud Platform, along with known tradeoffs.
+This document records the main architecture, security, availability, and cost decisions for the Secure AWS Delivery Platform, along with known tradeoffs.
 
 ## 1. VPC endpoints instead of a NAT gateway
 
@@ -13,6 +13,8 @@ This document records the main architecture, security, availability, and cost de
 
 - **ALB ingress (dev):** restricted on TCP `80` to the AWS-managed CloudFront origin-facing prefix list (`pl-b8a742d1` in `ap-southeast-2`). Configured via optional `alb_ingress_prefix_list_id` in `modules/ecs` so `prod` (which does not yet have CloudFront) remains reachable for direct tests.
   - Verified live: `GET /health` via CloudFront returned `200`; direct ALB `GET /health` timed out.
+  - Limit: the prefix list is shared by CloudFront distributions, so another distribution could point at this ALB. A secret origin header checked by an ALB listener rule would narrow this (not implemented).
+- **Prod status:** prod was deployed and destroyed before this hardening. The new egress rules apply to prod through the shared module but have not been deployed or tested there.
 - **Task egress:** replaced open `-1` to `0.0.0.0/0` rules on both API and worker task security groups with TCP `443` only to:
   - `var.vpc_cidr` (reaches interface endpoints without creating a dependency on the optional endpoint security group)
   - S3 gateway endpoint prefix list

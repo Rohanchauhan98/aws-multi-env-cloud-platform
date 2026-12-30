@@ -1,4 +1,4 @@
-# AWS Multi-Environment Cloud Platform
+# Secure AWS Delivery Platform
 
 An event-driven file processing platform on AWS. A user requests an upload, sends the file straight to S3, and a background worker computes its SHA-256 and size, creates a thumbnail and records the job status.
 
@@ -10,7 +10,7 @@ Built with Terraform, ECS Fargate, S3, SQS, DynamoDB, KMS and GitHub Actions (OI
 flowchart LR
   U[Client] -->|HTTPS| CF[CloudFront]
   CF -->|upload page| WEB[(S3 web bucket)]
-  CF -->|/jobs, /health| ALB[Public ALB]
+  CF -->|/jobs, /health over HTTP| ALB["Public ALB (dev: CloudFront ranges only)"]
   ALB --> API[API on Fargate, private subnet]
   API --> DB[(DynamoDB)]
   U -->|presigned POST| S3[(S3 uploads)]
@@ -59,7 +59,7 @@ Running two API tasks avoided failed health checks during a single-task stop in 
 - Working: end-to-end upload test on a CI-deployed ECS stack, CI apply to dev, dead-letter queue alarm (email tested with a manually set alarm state).
 - Deployed and tested: S3 + CloudFront upload page (browser upload reached DONE).
 - Security hardening (dev): ALB ingress restricted to the CloudFront origin-facing prefix list (pl-b8a742d1), task egress narrowed to TCP 443 for the VPC CIDR plus S3/DynamoDB gateway endpoint prefix lists, and uploads CORS restricted to the CloudFront origin. Verified live: CloudFront /health returned 200, direct ALB /health timed out, and a browser upload reached DONE.
-- Prod: deployed once through the approved workflow (59 resources). An upload reached DONE and the alarm email arrived (alarm state set manually). All 59 resources were destroyed afterwards. It has no upload page.
+- Prod: deployed once through the approved workflow (59 resources). An upload reached DONE and the alarm email arrived (alarm state set manually). All 59 resources were destroyed afterwards. It has no upload page. This was before the security hardening: the narrower task egress is in the shared ECS module but has not been deployed or tested in prod.
 
 ## Cost
 
@@ -69,6 +69,8 @@ Running two API tasks avoided failed health checks during a single-task stop in 
 ## Known limitations
 
 - The ALB serves plain HTTP. Use test files only.
+- The dev ALB admits CloudFront origin-facing servers in general, not only this distribution. A secret origin header checked by the ALB would narrow this (not implemented).
+- The prod ALB still allows HTTP from any address, because prod has no CloudFront.
 - Dev and prod share one AWS account, and the deploy roles are not fully isolated: some EC2, ECS, load balancer, KMS and log permissions reach both.
 - Prod reuses the container images in the dev ECR repositories.
 - The read-only plan role can read Terraform state.
